@@ -13,6 +13,7 @@ import os
 import re
 import argparse
 from pathlib import Path
+from textwrap import dedent
 from typing import Dict, List, Any
 import pandas as pd
 
@@ -41,41 +42,54 @@ def generate_trading_prompt(portfolio_df: pd.DataFrame, cash: float, total_equit
     # Get current date
     today = last_trading_date().date().isoformat()
     
-    prompt = f"""You are a professional portfolio analyst. Here is your current portfolio state as of {today}:
+    prompt = dedent(
+        f"""
+        You are a professional portfolio analyst tasked with managing a live micro-cap equity portfolio.
+        Use the latest data below (as of {today}) to determine the best course of action.
 
-[ Holdings ]
-{holdings_text}
+        [ Holdings ]
+        {holdings_text}
 
-[ Snapshot ]
-Cash Balance: ${cash:,.2f}
-Total Equity: ${total_equity:,.2f}
+        [ Snapshot ]
+        Cash Available: ${cash:,.2f}
+        Total Equity: ${total_equity:,.2f}
 
-Rules:
-- You have ${cash:,.2f} in cash available for new positions
-- Prefer U.S. micro-cap stocks (<$300M market cap)
-- Full shares only, no options or derivatives
-- Use stop-losses for risk management
-- Be conservative with position sizing
+        Trading Constraints:
+        - Deploy only the ${cash:,.2f} cash shown here. Do not assume margin or additional capital.
+        - Focus on readily tradable U.S.-listed micro-cap stocks (market cap under $300M when initiating positions).
+        - Long-only exposure with full-share orders. Options, derivatives, leverage, and shorting are disallowed.
+        - Apply prudent position sizing and specify stop-loss levels on every new or adjusted long position.
+        - You may hold, trim, add, exit, or open new positions, provided the above rules are satisfied.
 
-Analyze the current market conditions and provide specific trading recommendations.
+        Tasks:
+        1. Deliver a concise market and portfolio analysis that justifies your decisions.
+        2. Recommend actionable trades or explicitly state that no trades are advised.
+        3. Ensure each recommendation respects liquidity and risk management best practices.
 
-Respond with ONLY a JSON object in this exact format:
-{{
-    "analysis": "Brief market analysis",
-    "trades": [
+        Response formatting requirements:
+        - Reply with valid JSON only; no narrative outside of the JSON object.
+        - Use the exact schema below and provide numeric values for price, shares, stop_loss, and confidence.
+        - Include stop_loss for buy actions (set to null if truly not applicable). For sell or hold actions, stop_loss may be null.
+        - If no trades are recommended, return an empty array for "trades".
+
         {{
-            "action": "buy",
-            "ticker": "SYMBOL",
-            "shares": 100,
-            "price": 25.50,
-            "stop_loss": 20.00,
-            "reason": "Brief rationale"
+            "analysis": "Brief market analysis",
+            "trades": [
+                {{
+                    "action": "buy",
+                    "ticker": "SYMBOL",
+                    "shares": 100,
+                    "price": 25.50,
+                    "stop_loss": 20.00,
+                    "reason": "Brief rationale"
+                }}
+            ],
+            "confidence": 0.8
         }}
-    ],
-    "confidence": 0.8
-}}
 
-Only recommend trades you are confident about. If no trades are recommended, use an empty trades array."""
+        Output only the JSON object. Do not include markdown, explanations, or commentary outside the JSON structure.
+        """
+    )
     
     return prompt
 
