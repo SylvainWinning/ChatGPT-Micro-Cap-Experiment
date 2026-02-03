@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classic Snake</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Classic Snake</h1>
+      <p>Use the arrow keys or WASD to move. Press space to pause.</p>
+
+      <section class="game-shell">
+        <div class="board" data-board></div>
+
+        <aside class="controls">
+          <div class="status-row">
+            <div class="status-card">
+              <strong>Score</strong>
+              <div data-score>0</div>
+            </div>
+            <div class="status-card">
+              <strong>Status</strong>
+              <div data-status>Playing</div>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" data-restart>Restart</button>
+            <button type="button" data-pause>Pause</button>
+          </div>
+
+          <div class="dpad" aria-label="On-screen controls">
+            <button type="button" class="up" data-direction="UP">↑</button>
+            <button type="button" class="left" data-direction="LEFT">←</button>
+            <button type="button" class="down" data-direction="DOWN">↓</button>
+            <button type="button" class="right" data-direction="RIGHT">→</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
